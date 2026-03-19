@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+*.db
+*.db-wal
+*.db-shm
+data/
+exports/
+*.log
+.DS_Store
+*.tsbuildinfo
+memory/
+package-lock.json

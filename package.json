@@ -1,0 +1,23 @@
+{
+  "name": "cyber-threat-intel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"pnpm --filter server dev\" \"pnpm --filter client dev\"",
+    "build": "pnpm --filter shared build && pnpm --filter server build && pnpm --filter client build",
+    "start": "node server/dist/index.js",
+    "db:seed": "tsx server/src/db/seed.ts",
+    "db:migrate": "tsx server/src/db/migrate.ts",
+    "update:run": "tsx scripts/run-update.ts",
+    "update:status": "tsx scripts/update-status.ts",
+    "export:json": "tsx scripts/export-graph.ts json",
+    "export:gexf": "tsx scripts/export-graph.ts gexf",
+    "export:csv": "tsx scripts/export-graph.ts csv"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}
