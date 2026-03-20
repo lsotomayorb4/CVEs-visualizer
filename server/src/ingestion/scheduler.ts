@@ -13,7 +13,7 @@ import {
 import { eq } from 'drizzle-orm';
 import { fetchNvdCves } from './nvd.js';
 import { fetchCisaKev } from './cisa-kev.js';
-import { fetchClaudeIntel } from './claude-intel.js';
+import { fetchAIIntel } from './ai-intel.js';
 import { normalizeData } from './normalizer.js';
 import type { UpdateResult } from 'shared';
 
@@ -71,17 +71,17 @@ export async function runUpdate(): Promise<UpdateResult> {
   }
 
   // ── Step 3: Fetch Claude intel ────────────────────────────────
-  let claudeIntel: Awaited<ReturnType<typeof fetchClaudeIntel>> = null;
+  let aiIntel: Awaited<ReturnType<typeof fetchAIIntel>> = null;
   try {
-    logger.info('Step 3/6: Fetching Claude intelligence');
-    claudeIntel = await fetchClaudeIntel();
-    if (claudeIntel) {
-      logger.info('Claude intel fetched successfully');
+    logger.info('Step 3/6: Fetching AI intelligence');
+    aiIntel = await fetchAIIntel();
+    if (aiIntel) {
+      logger.info('AI intel fetched successfully');
     } else {
-      logger.warn('Claude intel returned null (skipped or failed)');
+      logger.warn('AI intel returned null (skipped or failed)');
     }
   } catch (error) {
-    const msg = `Claude intel fetch failed: ${error instanceof Error ? error.message : String(error)}`;
+    const msg = `AI intel fetch failed: ${error instanceof Error ? error.message : String(error)}`;
     logger.error(msg);
     errors.push(msg);
   }
@@ -91,7 +91,7 @@ export async function runUpdate(): Promise<UpdateResult> {
   const normalized = normalizeData({
     nvdCves,
     kevCveIds,
-    claudeIntel,
+    aiIntel,
   });
 
   // ── Step 5: Insert new data into DB ───────────────────────────
@@ -325,7 +325,7 @@ export async function runUpdate(): Promise<UpdateResult> {
         newEvents: newEventCount,
         newActors: newActorCount,
         durationMs,
-        rawResponse: claudeIntel ? JSON.stringify(claudeIntel).slice(0, 10000) : null,
+        rawResponse: aiIntel ? JSON.stringify(aiIntel).slice(0, 10000) : null,
         error: errors.length > 0 ? errors.join('; ') : null,
       })
       .run();

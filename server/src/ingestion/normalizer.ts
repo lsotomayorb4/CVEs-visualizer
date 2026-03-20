@@ -16,7 +16,8 @@ import type {
 export interface NormalizerInput {
   nvdCves: CVE[];
   kevCveIds: Set<string>;
-  claudeIntel: ClaudeIntelResponse | null;
+  claudeIntel?: ClaudeIntelResponse | null;
+  aiIntel?: ClaudeIntelResponse | null;
 }
 
 export interface NormalizedData {
@@ -68,7 +69,8 @@ function getCoordsForOrigin(origin: string): { lat: number; lng: number } {
 // ── Main normalizer ─────────────────────────────────────────────
 
 export function normalizeData(input: NormalizerInput): NormalizedData {
-  const { nvdCves, kevCveIds, claudeIntel } = input;
+  const { nvdCves, kevCveIds } = input;
+  const claudeIntel = input.aiIntel ?? input.claudeIntel ?? null;
   const now = new Date().toISOString();
 
   logger.info(
