@@ -90,3 +90,57 @@ export const importCVEs = (params: ImportParams) =>
 
 // Health
 export const fetchHealth = () => fetchJson<HealthStatus>('/health');
+
+// Analysis (BlastRadius framework)
+export interface AnalysisReport {
+  metrics: {
+    totalNodes: number;
+    totalLinks: number;
+    avgDegree: number;
+    maxDegree: { node: string; degree: number };
+    components: number;
+    density: number;
+    nodeTypeDistribution: Record<string, number>;
+    linkTypeDistribution: Record<string, number>;
+  };
+  risk: {
+    totalRisk: number;
+    riskByActor: Array<{ actorId: string; label: string; risk: number; reachableTargets: number }>;
+    riskByCVE: Array<{ cveId: string; label: string; cvss: number; riskContribution: number; exploited: boolean }>;
+    topAttackPaths: Array<{
+      from: string; fromLabel: string; to: string; toLabel: string;
+      distance: number; path: string[]; pathLabels: string[]; risk: number;
+    }>;
+  };
+  centrality: {
+    betweenness: Array<{ id: string; label: string; type: string; centrality: number }>;
+    degree: Array<{ id: string; label: string; type: string; inDegree: number; outDegree: number; total: number }>;
+    chokePoints: Array<{ id: string; label: string; type: string; score: number; reason: string }>;
+  };
+  defenseRecommendations: Array<{
+    priority: number; nodeId: string; label: string; type: string;
+    action: string; riskReduction: number; rationale: string;
+  }>;
+  methodology: {
+    framework: string; semiring: string; decayFunction: string;
+    decayAlpha: number; guarantees: string[];
+  };
+}
+
+export interface BlastRadiusResult {
+  source: string;
+  sourceLabel: string;
+  budget: number;
+  reachableNodes: Array<{
+    id: string; label: string; type: string;
+    distance: number; depth: number; impact: number;
+  }>;
+  totalImpact: number;
+  reachCount: number;
+}
+
+export const fetchAnalysis = (alpha = 0.5) =>
+  fetchJson<{ data: AnalysisReport }>(`/analysis?alpha=${alpha}`).then(r => r.data);
+
+export const fetchBlastRadius = (nodeId: string, budget = 3.0) =>
+  fetchJson<{ data: BlastRadiusResult }>(`/analysis/blast-radius/${encodeURIComponent(nodeId)}?budget=${budget}`).then(r => r.data);

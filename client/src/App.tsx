@@ -14,9 +14,10 @@ import CampaignView from './components/campaigns/CampaignView';
 import UpdatePanel from './components/update/UpdatePanel';
 import UpdateHistory from './components/update/UpdateHistory';
 import ImportPanel from './components/update/ImportPanel';
+import AnalysisView from './components/analysis/AnalysisView';
 import type { GeoEvent, GraphNode } from 'shared';
 
-type Tab = 'overview' | 'graph' | 'cves' | 'timeline' | 'campaigns' | 'update';
+type Tab = 'overview' | 'graph' | 'cves' | 'timeline' | 'campaigns' | 'analysis' | 'update';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'overview', label: 'Mapa Global', icon: '🌐' },
@@ -24,6 +25,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'cves', label: 'CVEs', icon: '⚠' },
   { id: 'timeline', label: 'Timeline', icon: '📅' },
   { id: 'campaigns', label: 'Campañas', icon: '⬡' },
+  { id: 'analysis', label: 'BlastRadius', icon: '💥' },
   { id: 'update', label: 'Update', icon: '🔄' },
 ];
 
@@ -145,6 +147,7 @@ export default function App() {
           {activeTab === 'cves' && <CVEExplorer />}
           {activeTab === 'timeline' && <Timeline />}
           {activeTab === 'campaigns' && <CampaignView />}
+          {activeTab === 'analysis' && <AnalysisView />}
           {activeTab === 'update' && (
             <div className="space-y-6">
               <UpdatePanel />

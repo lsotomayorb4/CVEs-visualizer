@@ -3,6 +3,7 @@ import {
   fetchStats, fetchCVEs, fetchActors, fetchGraph,
   fetchGeoEvents, fetchTimeline, fetchCampaigns,
   fetchUpdateStatus, fetchUpdateHistory, fetchHealth,
+  fetchAnalysis, fetchBlastRadius,
 } from '../api/client';
 
 export function useStats() {
@@ -49,4 +50,20 @@ export function useUpdateHistory() {
 
 export function useHealth() {
   return useQuery({ queryKey: ['health'], queryFn: fetchHealth, refetchInterval: 60000 });
+}
+
+export function useAnalysis(alpha = 0.5) {
+  return useQuery({
+    queryKey: ['analysis', alpha],
+    queryFn: () => fetchAnalysis(alpha),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useBlastRadius(nodeId: string | null, budget = 3.0) {
+  return useQuery({
+    queryKey: ['blastRadius', nodeId, budget],
+    queryFn: () => fetchBlastRadius(nodeId!, budget),
+    enabled: !!nodeId,
+  });
 }
