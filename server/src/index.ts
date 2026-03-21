@@ -1,3 +1,13 @@
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+// Load .env from project root before anything else
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const envPath = path.resolve(__dirname, '../../.env');
+dotenv.config({ path: envPath });
+
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
@@ -17,7 +27,7 @@ import updateRoutes from './routes/update.js';
 import searchRoutes from './routes/search.js';
 import exportRoutes from './routes/export.js';
 import importRoutes from './routes/import.js';
-import path from 'path';
+import analysisRoutes from './routes/analysis.js';
 import fs from 'fs';
 
 async function main() {
@@ -50,6 +60,7 @@ async function main() {
   app.route('/api/search', searchRoutes);
   app.route('/api/export', exportRoutes);
   app.route('/api/import', importRoutes);
+  app.route('/api/analysis', analysisRoutes);
 
   // Serve static frontend in production
   const clientDist = path.resolve(process.cwd(), 'client', 'dist');

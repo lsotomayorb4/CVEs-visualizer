@@ -127,16 +127,64 @@ function extractReferences(refs?: NvdReference[]): string[] {
 }
 
 function extractVendorProduct(cve: NvdCveItem): { vendor: string; product: string } {
-  // Try to extract vendor/product from the description as a fallback
-  const desc = extractDescription(cve.descriptions);
-  const firstSentence = desc.split('.')[0] ?? '';
+  // Try CPE data from configurations first (most accurate)
+  if (cve.configurations) {
+    for (const config of cve.configurations as any[]) {
+      const nodes = config?.nodes ?? [];
+      for (const node of nodes) {
+        const cpeMatches = node?.cpeMatch ?? [];
+        for (const match of cpeMatches) {
+          const cpe = match?.criteria as string | undefined;
+          if (cpe) {
+            // CPE format: cpe:2.3:a:vendor:product:version:...
+            const parts = cpe.split(':');
+            if (parts.length >= 5) {
+              const vendor = parts[3] ?? 'Unknown';
+              const product = parts[4] ?? 'Unknown';
+              if (vendor !== '*' && vendor !== '-') {
+                return {
+                  vendor: vendor.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+                  product: product.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+                };
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 
-  // Common patterns: "Vendor Product ... allows ..."
-  const words = firstSentence.split(/\s+/).slice(0, 3);
-  return {
-    vendor: words[0] ?? 'Unknown',
-    product: words.slice(0, 2).join(' ') || 'Unknown',
-  };
+  // Fallback: extract from description heuristically
+  const desc = extractDescription(cve.descriptions);
+  const firstSentence = desc.split(/[.!]/)[ 0] ?? '';
+
+  // Look for patterns like "Product Name before/through version"
+  const beforeMatch = firstSentence.match(/^([A-Z][\w\s.+-]+?)\s+(?:before|through|prior to|up to|versions?\s)/i);
+  if (beforeMatch) {
+    const name = beforeMatch[1].trim();
+    const parts = name.split(/\s+/);
+    return {
+      vendor: parts[0] ?? 'Unknown',
+      product: name,
+    };
+  }
+
+  // Look for "in Product" pattern
+  const inMatch = firstSentence.match(/(?:vulnerability|issue|flaw|bug)\s+in\s+([A-Z][\w\s.+-]+?)(?:\s+(?:allows|enables|permits|could|may|before|through|version))/i);
+  if (inMatch) {
+    const name = inMatch[1].trim();
+    const parts = name.split(/\s+/);
+    return {
+      vendor: parts[0] ?? 'Unknown',
+      product: name,
+    };
+  }
+
+  // Simple: take first capitalized word(s) that aren't articles
+  const words = firstSentence.split(/\s+/).filter(w => !['A', 'An', 'The', 'In', 'On', 'For'].includes(w));
+  const vendor = words[0] ?? 'Unknown';
+  const product = words.slice(0, 2).join(' ') || 'Unknown';
+  return { vendor, product };
 }
 
 // ── Main fetch function ─────────────────────────────────────────

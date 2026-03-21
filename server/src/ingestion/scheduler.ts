@@ -127,6 +127,8 @@ export async function runUpdate(): Promise<UpdateResult> {
             set: {
               cvss: cve.cvss,
               severity: cve.severity,
+              product: cve.product,
+              vendor: cve.vendor,
               description: cve.description,
               exploitedInWild: cve.exploitedInWild,
               patchAvailable: cve.patchAvailable,
